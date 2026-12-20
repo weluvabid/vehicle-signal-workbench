@@ -23,6 +23,32 @@ During ingestion, Safari was faster than Chrome, but its loading animation lagge
 - Synchronized signal charts, zooming and panning, channel visibility, and channel-level analysis.
 - Generated workloads of up to **10 million samples** per recording that run through the CSV ingestion pipeline.
 
+## The Math
+
+### Data-point count
+
+Each recording contains 6.25 million timestamp rows. With five signals per timestamp:
+
+$$6.25\text{M} \times 5 = 31.25\text{M data points}$$
+
+Across the reference and comparison recordings:
+
+$$2 \times 31.25\text{M} = 62.5\text{M data points}$$
+
+### Sampling cadence
+
+The recordings share a 10 ms sampling interval, equivalent to a sampling frequency of 100 Hz:
+
+$$f_s = \frac{1}{0.01\text{ s}} = 100\text{ Hz}$$
+
+The comparison recording is offset by 35 ms:
+
+$$t_c = t_r + 35\text{ ms}$$
+
+### Viewport envelope
+
+Rendering every sample is unnecessary when the chart has far fewer horizontal pixels than data points. The tiered envelope index stores minimum and maximum values over progressively larger intervals. For each visible region, a query returns a compact min/max envelope sized to the chart's available width, preserving signal extrema while reducing the data sent to the renderer.
+
 ## How it is put together
 
 The frontend is built with Next.js and React, with uPlot rendering three synchronized signal charts.
